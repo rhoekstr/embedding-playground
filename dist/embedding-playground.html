@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Measure word distances, do analogy math (king − man + woman ≈ queen), and see bias live in your browser — on real GloVe embeddings, no server required." />
 <title>Embedding Playground</title>
 <style>
 /* ============================================================ design tokens */
@@ -145,6 +146,8 @@ footer.chrome{
   display:flex;gap:18px;flex-wrap:wrap;align-items:center;
 }
 footer.chrome b{color:var(--ink-soft);font-weight:600}
+footer.chrome a{color:var(--ink-soft)}
+footer.chrome a:hover{color:var(--ink)}
 
 /* compare tray */
 #tray{
@@ -449,6 +452,7 @@ svg.links line{stroke:var(--line-strong);stroke-width:1;transition:.6s}
 
   <footer class="chrome">
     <span id="legend" style="display:flex;gap:10px;flex-wrap:wrap"></span>
+    <a href="https://awrylabs.com/embeddings/privacy/" target="_blank" rel="noreferrer">Privacy</a>
     <span style="flex:1"></span>
     <span><b>Honest about the picture:</b> any 2D layout is a lie of compression — 300 dimensions flattened. Nearest-neighbor <i>within these <span class="wc">500</span> words</i> is not nearest in the full geometry.</span>
   </footer>
