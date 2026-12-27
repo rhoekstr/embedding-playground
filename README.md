@@ -5,6 +5,8 @@ that geometry" is why paraphrasing a prompt changes a language model's answer.
 
 **Live:** https://embeddings.awrylabs.com
 
+Made by [awryLabs](https://awrylabs.com/). [More about it](https://awrylabs.com/embeddings.html), or read [how to teach with it](FACILITATOR.md).
+
 Four modes, one question each:
 
 - **A — How close are these?** An N×N grid of cosine similarities between words
