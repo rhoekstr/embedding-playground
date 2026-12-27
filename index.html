@@ -3,8 +3,26 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="Measure word distances, do analogy math (king − man + woman ≈ queen), and see bias live in your browser — on real GloVe embeddings, no server required." />
-<title>Embedding Playground</title>
+<title>Interactive word embeddings demo · Embedding Playground</title>
+<meta name="description" content="Teach or learn word embeddings, live in your browser. Try king − man + woman, compare words by cosine similarity, and see bias, on real GloVe vectors." />
+<link rel="canonical" href="https://embeddings.awrylabs.com/" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta name="theme-color" content="#f6f1e7" />
+<meta name="robots" content="max-image-preview:large" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="awryLabs" />
+<meta property="og:title" content="Interactive word embeddings demo · Embedding Playground" />
+<meta property="og:description" content="Teach or learn word embeddings, live in your browser. Try king − man + woman, compare words by cosine similarity, and see bias, on real GloVe vectors." />
+<meta property="og:url" content="https://embeddings.awrylabs.com/" />
+<meta property="og:image" content="https://embeddings.awrylabs.com/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Embedding Playground: king − man + woman = queen, with the same arrow drawn from man to king and again from woman." />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Embedding Playground","url":"https://embeddings.awrylabs.com/"}
+</script>
 <style>
 /* ============================================================ design tokens */
 :root{
@@ -310,6 +328,23 @@ svg.links line{stroke:var(--line-strong);stroke-width:1;transition:.6s}
   .D-stage{min-height:420px}
   #tray{display:none}
 }
+/* phones: the four tabs can't share one row, so they stack two by two */
+@media (max-width:640px){
+  .app{padding:18px 14px 0}
+  nav.tabs{display:grid;grid-template-columns:1fr 1fr;margin-bottom:10px}
+  nav.tabs button{padding:10px 12px;font-size:14px;text-align:left;border:1px solid var(--line);border-radius:10px}
+  main{padding:16px 14px;border-radius:12px}
+  .mode-head{flex-direction:column;gap:4px}
+  .equation{gap:8px;padding:6px 0}
+  .eq-slot,.eq-slot.result{min-width:108px;height:56px;padding:0 10px;font-size:22px}
+  .eq-op{font-size:24px}
+  .pca-box{min-height:500px}
+  .D-stage{min-height:540px}
+  .d-word{font-size:22px}
+  .d-endlab b{font-size:13px}
+  .d-endlab .mean{font-size:11px}
+  .pca-note,.gx.pca-note{right:14px;max-width:none!important}
+}
 /* desktop: contain the mode within the viewport — dense columns scroll internally, the page itself does not */
 @media (min-width:1101px){
   .app{height:100%;overflow:hidden}
@@ -324,7 +359,7 @@ svg.links line{stroke:var(--line-strong);stroke-width:1;transition:.6s}
   <header class="top">
     <h1 class="serif">Embedding Playground</h1>
     <span class="sub">Meaning is geometry. “Close” in that geometry is why paraphrasing a prompt changes the answer. <span class="muted">— <span class="wc">500</span> words from GloVe, flattened for display.</span></span>
-    <a class="home" href="https://www.awrylabs.com" target="_blank" rel="noreferrer">made by awry<strong>Labs</strong></a>
+    <a class="home" href="https://awrylabs.com/" target="_blank" rel="noreferrer">made by awry<strong>Labs</strong></a>
   </header>
 
   <nav class="tabs" role="tablist">
@@ -453,6 +488,7 @@ svg.links line{stroke:var(--line-strong);stroke-width:1;transition:.6s}
   <footer class="chrome">
     <span id="legend" style="display:flex;gap:10px;flex-wrap:wrap"></span>
     <a href="https://awrylabs.com/embeddings/privacy/" target="_blank" rel="noreferrer">Privacy</a>
+    <a href="https://awrylabs.com/embeddings.html" target="_blank" rel="noreferrer">About this tool</a>
     <span style="flex:1"></span>
     <span><b>Honest about the picture:</b> any 2D layout is a lie of compression — 300 dimensions flattened. Nearest-neighbor <i>within these <span class="wc">500</span> words</i> is not nearest in the full geometry.</span>
   </footer>

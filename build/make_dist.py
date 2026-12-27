@@ -10,6 +10,7 @@ by email or shared drive.
 Run:  python3 build/make_dist.py   (after preprocess.py if data changed)
 """
 
+import base64
 import sys
 from pathlib import Path
 
@@ -26,6 +27,16 @@ for name in ("embeddings.js", "app.js"):
     if tag not in html:
         sys.exit(f"index.html is missing the expected tag: {tag}")
     html = html.replace(tag, f"<script>\n/* inlined {name} */\n{src}\n</script>")
+
+# the offline file has no siblings on disk, so it carries its icon inline
+icon = '<link rel="icon" href="favicon.svg" type="image/svg+xml" />'
+touch = '<link rel="apple-touch-icon" href="apple-touch-icon.png" />\n'
+for tag in (icon, touch):
+    if tag not in html:
+        sys.exit(f"index.html is missing the expected tag: {tag.strip()}")
+b64 = base64.b64encode((ROOT / "favicon.svg").read_bytes()).decode()
+html = html.replace(icon, icon.replace("favicon.svg", f"data:image/svg+xml;base64,{b64}"))
+html = html.replace(touch, "")
 
 OUT.parent.mkdir(exist_ok=True)
 OUT.write_text(html, encoding="utf-8")

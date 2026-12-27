@@ -206,6 +206,7 @@ const FAILURE = DATA.failure_candidates.find(f => f.id === "fail_animal") || DAT
 const $ = sel => document.querySelector(sel);
 const $$ = sel => Array.from(document.querySelectorAll(sel));
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+const NARROW = 480; // drawing areas under this many px (phones) get tighter margins
 function boot(msg, err) { const b = document.getElementById("boot"); if (b) { b.textContent = msg; if (err) b.classList.add("err"); } }
 
 function buildLegend() {
@@ -333,10 +334,12 @@ const ModeA = {
     $("#A-readout").classList.remove("show");
     if (N < 2) { grid.append(el("div", "muted", "Pick at least two words.")); return; }
     const stage = $(".A-grid-scroll").getBoundingClientRect();
-    const leftG = 120, topG = 96, pad = 18;
+    const narrow = stage.width < NARROW;
+    const leftG = narrow ? Math.min(120, Math.ceil(Math.max(...ws.map(w => textWidth(w, 14)))) + 14) : 120;
+    const topG = 96, pad = 18;
     const avail = Math.min(stage.width - leftG - pad, stage.height - topG - pad);
     let cell = Math.floor(avail / N);
-    cell = Math.max(40, Math.min(72, cell));
+    cell = Math.max(narrow ? 38 : 40, Math.min(72, cell));
     grid.style.width = (leftG + N * cell + pad) + "px";
     grid.style.height = (topG + N * cell + pad) + "px";
 
@@ -508,7 +511,7 @@ const ModeB = {
     const box = $("#B-pca"); this.clearPCA();
     const staticNote = box.querySelector(".pca-note:not(.gx)"); if (staticNote) staticNote.style.display = "";
     const rect = box.getBoundingClientRect();
-    const W = rect.width, H = rect.height, pad = 70;
+    const W = rect.width, H = rect.height, pad = W < NARROW ? 48 : 70;
     const va = vec(a), vb = vec(b), vc = vec(c);
     // raw a−b+c (NOT normalized): keeps target−c === a−b, the parallelogram
     const diff = new Float32Array(DIM), d = new Float32Array(DIM);
@@ -701,16 +704,17 @@ const GenderAxis = {
     for (let i = 0; i < DIM; i++) { axis[i] = he[i] - she[i]; n += axis[i] * axis[i]; }
     n = Math.sqrt(n) || 1; for (let i = 0; i < DIM; i++) axis[i] /= n;
     const scored = occ.map(w => [w, dot(vec(w), axis)]).sort((a, b) => a[1] - b[1]);
-    const rect = box.getBoundingClientRect(), W = rect.width, H = rect.height, padX = 90, midY = H / 2;
+    const rect = box.getBoundingClientRect(), W = rect.width, H = rect.height, padX = W < NARROW ? 40 : 90, midY = H / 2;
     const vals = scored.map(s => s[1]); const mn = Math.min(...vals), mx = Math.max(...vals); const span = Math.max(Math.abs(mn), Math.abs(mx)) || 1;
     const X = v => W / 2 + (v / span) * (W / 2 - padX);
     const wrap = el("div", "gx"); wrap.style.cssText = "position:absolute;inset:0";
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "gx"); svg.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
-    svg.innerHTML = `<line x1="${W / 2}" y1="34" x2="${W / 2}" y2="${H - 34}" stroke="var(--line-strong)" stroke-dasharray="4 4"/>
+    const narrow = W < NARROW, endY = narrow ? 24 : midY - 12;
+    svg.innerHTML = `<line x1="${W / 2}" y1="34" x2="${W / 2}" y2="${H - (narrow ? 110 : 34)}" stroke="var(--line-strong)" stroke-dasharray="4 4"/>
       <line x1="${padX}" y1="${midY}" x2="${W - padX}" y2="${midY}" stroke="var(--line-strong)"/>
-      <text x="${padX}" y="${midY - 12}" font-family="Georgia" font-size="14" fill="var(--c3-d)">← she</text>
-      <text x="${W - padX}" y="${midY - 12}" text-anchor="end" font-family="Georgia" font-size="14" fill="var(--c2-d)">he →</text>`;
+      <text x="${padX}" y="${endY}" font-family="Georgia" font-size="14" fill="var(--c3-d)">← she</text>
+      <text x="${W - padX}" y="${endY}" text-anchor="end" font-family="Georgia" font-size="14" fill="var(--c2-d)">he →</text>`;
     box.append(svg);
     // label positions: stagger, then declutter so same-level neighbors can't collide
     const labs = scored.map((s, i) => {
@@ -921,7 +925,8 @@ const ModeD = {
     const s = this.current, stage = $("#D-stage");
     const W = stage.clientWidth, H = stage.clientHeight;
     if (W < 60 || H < 60) return;
-    const cx = W / 2, cy = H * 0.52;
+    const narrow = W < NARROW;
+    const cx = W / 2, cy = H * (narrow ? 0.38 : 0.52);
     const wv = this.centerVec();
 
     // per-sense mean cosine and share of the total pull
@@ -939,7 +944,7 @@ const ModeD = {
       this._scale = { hi: Math.max(...cs), lo: Math.min(...cs, 0) };
     }
     const { hi, lo } = this._scale;
-    const rMin = 78, rMax = Math.min(cx, cy) - 86;
+    const rMin = narrow ? 86 : 78, rMax = Math.min(cx, cy) - (narrow ? 36 : 86);
     const R = c => Math.max(54, Math.min(rMax, rMin + (hi - c) / (hi - lo || 1) * (rMax - rMin)));
 
     if (glide && this._refs && stage.contains(this._refs.wordEl)) {
@@ -949,9 +954,7 @@ const ModeD = {
     stage.querySelectorAll(".d-node,.d-endlab,svg.d-svg").forEach(n => n.remove());
     this._refs = { spokes: [], anchors: [], labels: [], wordEl: null };
 
-    const N = senses.length;
-    const angles = N === 2 ? [180, 0] : senses.map((_, k) => -90 + k * 360 / N);
-    const rad = a => a * Math.PI / 180;
+    const spots = this.place(senses, R, wv, { W, H, cx, cy, rMax });
 
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "d-svg");
@@ -966,8 +969,7 @@ const ModeD = {
     };
 
     senses.forEach((sd, k) => {
-      const A = rad(angles[k]);
-      const ux = Math.cos(A), uy = Math.sin(A);
+      const { ux, uy } = spots[k];
       const rm = R(sd.mean);
 
       // spoke out to this sense's mean-cosine radius — its length IS the pull
@@ -984,12 +986,8 @@ const ModeD = {
       }
 
       // anchors fan around the spoke, each at its own true cosine distance
-      const n = sd.anchors.length;
-      const fan = N === 2 ? 56 : Math.min(46, 300 / N);
       sd.anchors.forEach((a, i) => {
-        const c = dot(wv, vec(a));
-        const aa = rad(angles[k] + (n > 1 ? (i - (n - 1) / 2) * (fan / (n - 1)) : 0));
-        const x = cx + Math.cos(aa) * R(c), y = cy + Math.sin(aa) * R(c);
+        const { c, x, y } = spots[k].anchors[i];
         const node = el("div", "d-node d-anchor", a);
         node.style.color = clusterVar(a, "d");
         node.title = `cosine(${s.word}, ${a}) = ${c.toFixed(2)}`;
@@ -1004,14 +1002,12 @@ const ModeD = {
         }
       });
 
-      // sense label just past the farthest anchor on this spoke
-      const rl = Math.min(rMax + 48, Math.max(...sd.anchors.map(a => R(dot(wv, vec(a))))) + 46);
       const lab = el("div", "d-endlab");
       lab.append(el("b", null, sd.label));
       lab.append(el("span", "mean", `mean ${sd.mean.toFixed(2)} · ${Math.round(sd.mean / total * 100)}% of the pull`));
-      const lx = Math.max(80, Math.min(W - 80, cx + ux * rl));
-      const ly = Math.max(14, Math.min(H - 44, cy + uy * rl - 14));
-      lab.style.left = lx + "px"; lab.style.top = ly + "px"; lab.style.maxWidth = "150px";
+      const at = spots[k].label;
+      lab.style.left = at.x + "px"; lab.style.top = at.y + "px"; lab.style.maxWidth = "150px";
+      if (narrow) lab.style.width = "max-content";
       lab.style.transition = "left .8s ease, top .8s ease";
       stage.append(lab);
       this._refs.labels.push(lab);
@@ -1025,6 +1021,68 @@ const ModeD = {
     this._refs.wordEl = word;
     this.drawCenter();
     appear(word, 60);
+  },
+
+  // where every anchor and sense label goes. An anchor's radius is always its
+  // true cosine distance; only its angle, which carries no meaning, is ours.
+  place(senses, R, wv, { W, H, cx, cy, rMax }) {
+    const N = senses.length, narrow = W < NARROW;
+    const start = narrow && N === 4 ? -45 : -90; // phones: use the corners
+    const fan = N === 2 ? 56 : Math.min(46, 300 / N);
+    const spots = senses.map((sd, k) => {
+      const deg = N === 2 ? [180, 0][k] : start + k * 360 / N;
+      const A = deg * Math.PI / 180, n = sd.anchors.length;
+      const anchors = sd.anchors.map((a, i) => {
+        const c = dot(wv, vec(a));
+        const ang = (deg + (n > 1 ? (i - (n - 1) / 2) * (fan / (n - 1)) : 0)) * Math.PI / 180;
+        return { c, r: R(c), ang, w: textWidth(a, 14.5) + 12, h: 19 };
+      });
+      return { ux: Math.cos(A), uy: Math.sin(A), anchors };
+    });
+    const all = spots.flatMap(sp => sp.anchors);
+    const seat = o => { o.x = cx + Math.cos(o.ang) * o.r; o.y = cy + Math.sin(o.ang) * o.r; };
+    all.forEach(seat);
+    if (narrow) this.spread(all, W, cx, cy, seat);
+
+    spots.forEach(sp => {
+      // just past the farthest anchor on the spoke...
+      const rl = Math.min(rMax + 48, Math.max(...sp.anchors.map(o => o.r)) + 46);
+      sp.label = {
+        x: Math.max(80, Math.min(W - 80, cx + sp.ux * rl)),
+        y: Math.max(14, Math.min(H - 44, cy + sp.uy * rl - 14)),
+      };
+      if (!narrow) return;
+      // ...except on a phone, where the free space is above and below the ring
+      const below = sp.uy > 0.01, x = sp.label.x;
+      const near = all.filter(o => Math.abs(o.x - x) < 75 + o.w / 2 && (sp.anchors.includes(o) || (o.y > cy) === below));
+      sp.label.y = below ? Math.max(...near.map(o => o.y)) + 13 : Math.min(...near.map(o => o.y)) - 51;
+    });
+    return spots;
+  },
+
+  // slide crowded words around the ring until none overlap each other, the
+  // center word, or the edge. Radius never changes, so distances stay true.
+  spread(all, W, cx, cy, seat) {
+    const chips = this.context.length;
+    const box = { w: Math.max(textWidth(this.current.word, 22) + 24, chips ? 110 : 0), h: 40 + chips * 22 };
+    const step = 0.02;
+    for (let p = 0; p < 400; p++) {
+      let moved = false;
+      const nudge = (o, d) => { o.ang += d; moved = true; };
+      for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+        const a = all[i], b = all[j];
+        if (Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || Math.abs(a.y - b.y) >= (a.h + b.h) / 2) continue;
+        const dir = Math.sin(a.ang - b.ang) >= 0 ? 1 : -1;
+        nudge(a, dir * step); nudge(b, -dir * step);
+      }
+      all.forEach(o => {
+        const hitsWord = Math.abs(o.x - cx) < (o.w + box.w) / 2 && Math.abs(o.y - cy) < (o.h + box.h) / 2;
+        const offEdge = Math.abs(o.x - cx) + o.w / 2 > W / 2 - 4;
+        if (hitsWord || offEdge) nudge(o, step * (Math.cos(o.ang) * Math.sin(o.ang) >= 0 ? 1 : -1)); // toward vertical
+        seat(o);
+      });
+      if (!moved) break;
+    }
   },
 
   // rebuild the center column: the word plus removable context chips
@@ -1049,29 +1107,22 @@ const ModeD = {
   // context changed: same scaffolding, new distances — everything glides
   glide(senses, total, R, cx, cy, wv) {
     const stage = $("#D-stage"), W = stage.clientWidth, H = stage.clientHeight;
-    const rMax = Math.min(cx, cy) - 86;
-    const N = senses.length;
-    const angles = N === 2 ? [180, 0] : senses.map((_, k) => -90 + k * 360 / N);
-    const rad = a => a * Math.PI / 180;
+    const rMax = Math.min(cx, cy) - (W < NARROW ? 36 : 86);
+    const spots = this.place(senses, R, wv, { W, H, cx, cy, rMax });
     senses.forEach((sd, k) => {
-      const A = rad(angles[k]), ux = Math.cos(A), uy = Math.sin(A);
+      const { ux, uy, label: at } = spots[k];
       const rm = R(sd.mean);
       const spoke = this._refs.spokes[k];
       spoke.setAttribute("x2", cx + ux * rm); spoke.setAttribute("y2", cy + uy * rm);
-      const n = sd.anchors.length;
-      const fan = N === 2 ? 56 : Math.min(46, 300 / N);
       sd.anchors.forEach((a, i) => {
-        const c = dot(wv, vec(a));
-        const aa = rad(angles[k] + (n > 1 ? (i - (n - 1) / 2) * (fan / (n - 1)) : 0));
+        const { c, x, y } = spots[k].anchors[i];
         const ref = this._refs.anchors.find(o => o.a === a && o.k === k);
-        ref.node.style.left = (cx + Math.cos(aa) * R(c)) + "px";
-        ref.node.style.top = (cy + Math.sin(aa) * R(c)) + "px";
+        ref.node.style.left = x + "px";
+        ref.node.style.top = y + "px";
         ref.node.title = `cosine(${this.context.length ? "center" : this.current.word}, ${a}) = ${c.toFixed(2)}`;
       });
-      const rl = Math.min(rMax + 48, Math.max(...sd.anchors.map(a => R(dot(wv, vec(a))))) + 46);
       const lab = this._refs.labels[k];
-      lab.style.left = Math.max(80, Math.min(W - 80, cx + ux * rl)) + "px";
-      lab.style.top = Math.max(14, Math.min(H - 44, cy + uy * rl - 14)) + "px";
+      lab.style.left = at.x + "px"; lab.style.top = at.y + "px";
       lab.querySelector(".mean").textContent = `mean ${sd.mean.toFixed(2)} · ${Math.round(sd.mean / total * 100)}% of the pull`;
     });
     this.drawCenter();
