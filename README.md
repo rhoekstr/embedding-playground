@@ -78,3 +78,7 @@ Vectors for Word Representation*, EMNLP. Vectors released under the
 
 Plain HTML/CSS/JS. No frameworks, no build step, no math libraries — cosine
 similarity is fifteen lines of JavaScript.
+
+## License
+
+The code is licensed under [MIT](LICENSE). The GloVe word vectors keep their own terms, the PDDL public domain dedication linked above.
