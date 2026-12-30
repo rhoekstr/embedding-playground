@@ -954,6 +954,20 @@ const ModeD = {
     stage.querySelectorAll(".d-node,.d-endlab,svg.d-svg").forEach(n => n.remove());
     this._refs = { spokes: [], anchors: [], labels: [], wordEl: null };
 
+    // the word and the sense labels go in first: their real sizes decide
+    // where everything fits. The word is one vector, one point, center of it all.
+    const word = el("div", "d-node d-word serif");
+    word.style.left = cx + "px"; word.style.top = cy + "px";
+    stage.append(word);
+    this._refs.wordEl = word;
+    this.drawCenter();
+    this._refs.labels = senses.map(sd => {
+      const lab = el("div", "d-endlab");
+      lab.append(el("b", null, sd.label));
+      lab.append(el("span", "mean", `mean ${sd.mean.toFixed(2)} · ${Math.round(sd.mean / total * 100)}% of the pull`));
+      stage.append(lab);
+      return lab;
+    });
     const spots = this.place(senses, R, wv, { W, H, cx, cy, rMax });
 
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -1002,24 +1016,13 @@ const ModeD = {
         }
       });
 
-      const lab = el("div", "d-endlab");
-      lab.append(el("b", null, sd.label));
-      lab.append(el("span", "mean", `mean ${sd.mean.toFixed(2)} · ${Math.round(sd.mean / total * 100)}% of the pull`));
-      const at = spots[k].label;
-      lab.style.left = at.x + "px"; lab.style.top = at.y + "px"; lab.style.maxWidth = "150px";
-      if (narrow) lab.style.width = "max-content";
+      const lab = this._refs.labels[k], at = spots[k].label;
+      lab.style.left = at.x + "px"; lab.style.top = at.y + "px";
       lab.style.transition = "left .8s ease, top .8s ease";
-      stage.append(lab);
-      this._refs.labels.push(lab);
       appear(lab, 1500 + k * 110);
     });
 
-    // the word: one vector, one point, center of everything
-    const word = el("div", "d-node d-word serif");
-    word.style.left = cx + "px"; word.style.top = cy + "px";
-    stage.append(word);
-    this._refs.wordEl = word;
-    this.drawCenter();
+    stage.append(word); // back on top of the spokes
     appear(word, 60);
   },
 
@@ -1042,7 +1045,9 @@ const ModeD = {
     const all = spots.flatMap(sp => sp.anchors);
     const seat = o => { o.x = cx + Math.cos(o.ang) * o.r; o.y = cy + Math.sin(o.ang) * o.r; };
     all.forEach(seat);
-    if (narrow) this.spread(all, W, cx, cy, seat);
+    const wordEl = this._refs.wordEl;
+    const word = { x: cx, y: cy, w: wordEl.offsetWidth + 4, h: wordEl.offsetHeight + 4 };
+    this.spread(all, W, word, seat);
 
     spots.forEach(sp => {
       // just past the farthest anchor on the spoke...
@@ -1057,14 +1062,43 @@ const ModeD = {
       const near = all.filter(o => Math.abs(o.x - x) < 75 + o.w / 2 && (sp.anchors.includes(o) || (o.y > cy) === below));
       sp.label.y = below ? Math.max(...near.map(o => o.y)) + 13 : Math.min(...near.map(o => o.y)) - 51;
     });
+    this.settle(spots, all, word, W, H, senses.map(sd => R(sd.mean)));
     return spots;
+  },
+
+  // move each sense label to the nearest clear spot, preferring one where the
+  // closest word is its own. A label that is already clear stays put.
+  settle(spots, all, word, W, H, spokeLengths) {
+    const note = $("#D-stage .pca-note"), gap = 3;
+    const taken = [...all, word];
+    spots.forEach((sp, k) => { // the dotted spokes, as a string of small boxes
+      for (let r = 42; r <= spokeLengths[k]; r += 10) taken.push({ x: word.x + sp.ux * r, y: word.y + sp.uy * r, w: 2, h: 2 });
+    });
+    if (note) taken.push({ x: note.offsetLeft + note.offsetWidth / 2, y: note.offsetTop + note.offsetHeight / 2, w: note.offsetWidth, h: note.offsetHeight });
+    const away = (o, x, y, w, h) => Math.hypot(Math.max(0, Math.abs(o.x - x) - (o.w + w) / 2), Math.max(0, Math.abs(o.y - y) - (o.h + h) / 2));
+    spots.forEach((sp, k) => {
+      const lab = this._refs.labels[k], w = lab.offsetWidth, h = lab.offsetHeight;
+      const x0 = sp.label.x, y0 = sp.label.y + h / 2;
+      let best = null, bestCost = Infinity;
+      const consider = (x, y) => {
+        if (x < w / 2 + 6 || x > W - w / 2 - 6 || y < h / 2 + 6 || y > H - h / 2 - 6) return;
+        let cost = Math.hypot(x - x0, y - y0);
+        if (cost >= bestCost || taken.some(o => away(o, x, y, w, h) < gap)) return;
+        const near = all.reduce((m, o) => away(o, x, y, w, h) < away(m, x, y, w, h) ? o : m);
+        if (!sp.anchors.includes(near)) cost += 1000;
+        if (cost < bestCost) { bestCost = cost; best = { x, y }; }
+      };
+      consider(x0, y0);
+      if (bestCost > 0) for (let x = w / 2 + 6; x <= W - w / 2 - 6; x += 6) for (let y = h / 2 + 6; y <= H - h / 2 - 6; y += 6) consider(x, y);
+      if (best) sp.label = { x: best.x, y: best.y - h / 2 };
+      taken.push({ x: sp.label.x, y: sp.label.y + h / 2, w, h });
+    });
   },
 
   // slide crowded words around the ring until none overlap each other, the
   // center word, or the edge. Radius never changes, so distances stay true.
-  spread(all, W, cx, cy, seat) {
-    const chips = this.context.length;
-    const box = { w: Math.max(textWidth(this.current.word, 22) + 24, chips ? 110 : 0), h: 40 + chips * 22 };
+  spread(all, W, box, seat) {
+    const { x: cx, y: cy } = box;
     const step = 0.02;
     for (let p = 0; p < 400; p++) {
       let moved = false;
@@ -1108,6 +1142,7 @@ const ModeD = {
   glide(senses, total, R, cx, cy, wv) {
     const stage = $("#D-stage"), W = stage.clientWidth, H = stage.clientHeight;
     const rMax = Math.min(cx, cy) - (W < NARROW ? 36 : 86);
+    this.drawCenter();
     const spots = this.place(senses, R, wv, { W, H, cx, cy, rMax });
     senses.forEach((sd, k) => {
       const { ux, uy, label: at } = spots[k];
@@ -1125,7 +1160,6 @@ const ModeD = {
       lab.style.left = at.x + "px"; lab.style.top = at.y + "px";
       lab.querySelector(".mean").textContent = `mean ${sd.mean.toFixed(2)} · ${Math.round(sd.mean / total * 100)}% of the pull`;
     });
-    this.drawCenter();
   },
 };
 

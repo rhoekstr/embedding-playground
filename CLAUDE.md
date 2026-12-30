@@ -40,6 +40,16 @@ slice that fails the report.
 - **Visual identity:** cream ground (not white); cosine ramp cream → blue-black (deliberately not
   viridis/plasma); serif for the words, geometric sans for chrome, tabular figures; no icons.
 
+## After every push
+Tell the "awrylabs" session, which keeps awrylabs.com (folder `awrylabs.github.io`), what changed:
+anything new people can do or see, a changed look or status, a change in what is saved or contacted,
+or a claim that is no longer true. If nothing affects that site, say so in one line. Don't edit that
+site from here.
+
+That session also advises on how people and AI models find and use our public repositories (search,
+GitHub descriptions and topics, docs a model can follow). Its standard is `AGENT-DOCS.md` in the same
+folder. Ask it before restructuring the README, and weigh its advice.
+
 ## Docs
 - **CLAUDE.md** (this) — invariants, data pipeline, conventions.
 - **README.md** — the front door (modes, limitations, rebuild).
