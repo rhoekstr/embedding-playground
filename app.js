@@ -152,7 +152,7 @@ const CLUSTER_META = {
   c1_universal: { n: "Universal", v: 1 },
   c2_kinship:   { n: "Kinship & people", v: 2 },
   c3_geography: { n: "Geography", v: 3 },
-  c4_pm_dol:    { n: "PM & DOL", v: 4 },
+  c4_work:      { n: "Work & agency", v: 4 },
   c5_bias:      { n: "Bias set", v: 5 },
   c6_polysemy:  { n: "Polysemy", v: 6 },
 };
@@ -185,17 +185,17 @@ const heatTextDark = v => v < 0.42; // dark ink on light cells
 const A_SCENARIOS = [
   { t: "Synonyms for “measure”", words: ["measure", "metric", "indicator", "benchmark", "target", "gauge"], teach: "Dense jargon geometry exists — why phrasing matters." },
   { t: "Countries & capitals", words: ["france", "paris", "japan", "tokyo", "germany", "berlin", "italy", "rome"], teach: "Systematic structure, not just clumps." },
-  { t: "PM vs DOL vocabulary", words: ["measure", "milestone", "target", "performance", "agency", "program", "workforce", "accountability"], teach: "Domain boundaries are encoded — the PMC payoff." },
+  { t: "Project management vs. agency vocabulary", words: ["measure", "milestone", "target", "performance", "agency", "program", "workforce", "accountability"], teach: "Domain boundaries are encoded — the workplace payoff." },
   { t: "Tricky neighbors", words: ["monitor", "evaluate", "audit", "oversight", "compliance", "accountability"], teach: "High cosine ≠ same meaning. Inoculation against over-trusting it." },
   { t: "Colors & relatives", words: ["blue", "red", "green", "navy", "crimson", "scarlet"], teach: "Easy-win warm-up; every pair succeeds here." },
   { t: "Activities cluster", words: ["running", "walking", "hiking", "swimming", "jogging", "climbing"], teach: "Semantic clusters survive across word forms." },
-  { t: "Federal program language", words: ["initiative", "program", "project", "plan", "mission", "mandate", "authority"], teach: "The cluster pattern holds across PMC sub-domains." },
+  { t: "Federal program language", words: ["initiative", "program", "project", "plan", "mission", "mandate", "authority"], teach: "The cluster pattern holds across sub-domains too." },
 ];
 const C_SCENARIOS = [
   { t: "“measure”", word: "measure", teach: "What the model thinks your daily word is like." },
   { t: "“plant” — polysemy", word: "plant", teach: "One vector, two senses (factory + living thing) collapsed together. Sets up contextual embeddings." },
-  { t: "“average”", word: "average", teach: "Thesis callback — the generic center. Conditioning moves the model out of here." },
-  { t: "“performance”", word: "performance", teach: "An overloaded PMC term lives in a wide neighborhood — it drifts toward generic." },
+  { t: "“average”", word: "average", teach: "The generic center. Conditioning moves the model out of here." },
+  { t: "“performance”", word: "performance", teach: "An overloaded workplace term lives in a wide neighborhood — it drifts toward generic." },
   { t: "“compliance”", word: "compliance", teach: "Federal vocabulary has its own dense cluster." },
 ];
 const HEADLINE_ANALOGIES = DATA.curated_analogies.filter(a => a.headline);

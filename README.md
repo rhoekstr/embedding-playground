@@ -71,6 +71,11 @@ sense-anchor sets that drive Mode D. The build report
 sense anchor exists within the slice before it ships, and records each
 multi-sense word's dominance split.
 
+## Contributing
+
+Ideas and fixes are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers what fits,
+the rules that keep the tool simple and private, and how to rebuild.
+
 ## Credits
 
 Word vectors: [GloVe](https://nlp.stanford.edu/projects/glove/) — Jeffrey

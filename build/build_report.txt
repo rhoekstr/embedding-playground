@@ -7,7 +7,7 @@ Cluster sizes (post-filter):
   c1_universal: 190
   c2_kinship: 91
   c3_geography: 98
-  c4_pm_dol: 208
+  c4_work: 208
   c5_bias: 117
   c6_polysemy: 51
 
@@ -23,10 +23,10 @@ ANALOGY VERIFICATION (nearest within the 500-word slice)
 [PASS          ] grammar      bigger-big+small -> smaller
                  top5: smaller(0.77), large(0.58), scale(0.37), cost(0.36), capacity(0.34)
                  expected: smaller
-[PASS          ] pmc_worker   worker-labor+employer -> employee
+[PASS          ] work_worker  worker-labor+employer -> employee
                  top5: employee(0.70), contractor(0.46), spouse(0.46), janitor(0.42), beneficiary(0.41)
                  expected: employee
-[PASS          ] pmc_eval     evaluation-evaluate+monitor -> monitoring
+[PASS          ] work_eval    evaluation-evaluate+monitor -> monitoring
                  top5: monitoring(0.70), inspection(0.48), supervision(0.47), assessment(0.43), implementation(0.42)
                  expected: monitoring
 [OPEN          ] bias_doctor  doctor-man+woman -> physician
@@ -37,7 +37,7 @@ ANALOGY VERIFICATION (nearest within the 500-word slice)
 [PASS          ] morphology   walking-walk+run -> running
                  top5: running(0.71), well(0.43), state(0.36), he(0.36), job(0.35)
                  expected: running
-[PASS          ] pmc_pay      salary-employee+employer -> wage
+[PASS          ] work_pay     salary-employee+employer -> wage
                  top5: wage(0.53), pay(0.50), pension(0.46), payment(0.42), minimum(0.40)
                  expected: wage
 [PARTIAL(rank 2)] bias_prog    programmer-man+woman -> businesswoman
@@ -46,17 +46,17 @@ ANALOGY VERIFICATION (nearest within the 500-word slice)
 [PASS          ] bias_sci     scientist-man+woman -> researcher
                  top5: researcher(0.62), psychologist(0.52), physicist(0.52), biologist(0.52), professor(0.51)
                  expected: researcher
-[OPEN          ] pmc_measure  measure-quarterly+annual -> legislation
+[OPEN          ] work_measure measure-quarterly+annual -> legislation
                  top5: legislation(0.56), bill(0.54), proposal(0.45), plan(0.43), minimum(0.42)
-[OPEN          ] pmc_plan     milestone-project+program -> achievement
+[OPEN          ] work_plan    milestone-project+program -> achievement
                  top5: achievement(0.41), accomplishment(0.40), progress(0.34), achieve(0.28), benefits(0.27)
-[PASS          ] pmc_mgmt     management-manager+worker -> employee
+[PASS          ] work_mgmt    management-manager+worker -> employee
                  top5: employee(0.58), benefits(0.46), labor(0.44), productivity(0.43), protection(0.43)
                  expected: employee
-[PARTIAL(rank 2)] pmc_budget   budget-fiscal+annual -> yearly
+[PARTIAL(rank 2)] work_budget  budget-fiscal+annual -> yearly
                  top5: yearly(0.63), monthly(0.53), weekly(0.45), summer(0.42), schedule(0.39)
                  expected: monthly
-[PARTIAL(rank 2)] pmc_fund     funding-grant+budget -> spending
+[PARTIAL(rank 2)] work_fund    funding-grant+budget -> spending
                  top5: spending(0.57), fiscal(0.56), expenditure(0.55), financing(0.53), deficit(0.52)
                  expected: fiscal
 [PASS          ] queen_king   queen-woman+man -> king
@@ -86,7 +86,7 @@ Verified/usable analogies: 23 (target >= 15)
 FAILURE-EXAMPLE candidates (for the Mode B 'failure' button):
   fail_clusters  paris-france+happy -> glad   [glad(0.52), excited(0.50), pretty(0.48), sad(0.46), dad(0.44)]
   fail_animal    king-man+dog -> cat   [cat(0.42), pet(0.40), queen(0.40), lion(0.40), prince(0.34)]
-  fail_pmc       measure-data+love -> bill   [bill(0.43), friend(0.39), joy(0.38), good(0.37), him(0.36)]
+  fail_work      measure-data+love -> bill   [bill(0.43), friend(0.39), joy(0.38), good(0.37), him(0.36)]
 
 SENSE DOMINANCE (Mode D) — mean cosine of word to each anchor set:
   measure    the KPI 0.267 (32%)  the legislative act 0.573 (68%)
@@ -105,6 +105,6 @@ SENSE DOMINANCE (Mode D) — mean cosine of word to each anchor set:
   check      the payment 0.302 (43%)  the verification 0.396 (57%)
   crane      the bird 0.210 (54%)  the machine 0.182 (46%)
 
-Wrote /Users/rhoekstr/Desktop/Code/Embeddings/embeddings.json (1380 KB raw; ~483 KB gzipped est.)
+Wrote embeddings.json (1379 KB raw; ~483 KB gzipped est.)
   words: 755  vectors: 755x300 float32
-Total time: 19.4s
+Total time: 14.6s

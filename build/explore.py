@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Fast analysis tool over the emitted slice (reads embeddings.json, no GloVe).
-Used to hunt for clean PMC analogies and good Mode A "tricky neighbor" pairs.
+Used to hunt for clean workplace analogies and good Mode A "tricky neighbor" pairs.
 
   python3 build/explore.py
 """
@@ -53,8 +53,8 @@ def show(a, b, c):
 
 
 if __name__ == "__main__":
-    print("=== PMC / DOL analogy candidates ===")
-    pmc = [
+    print("=== Workplace analogy candidates ===")
+    work = [
         ("annual", "quarterly", "monthly"),
         ("measure", "quarterly", "annual"),
         ("milestone", "project", "program"),
@@ -84,7 +84,7 @@ if __name__ == "__main__":
         ("employer", "hiring", "recruitment"),
         ("retirement", "pension", "salary"),
     ]
-    for a, b, c in pmc:
+    for a, b, c in work:
         if all(x in pos for x in (a, b, c)):
             show(a, b, c)
         else:
@@ -92,7 +92,7 @@ if __name__ == "__main__":
             print(f"  (skip {a}-{b}+{c}: missing {miss})")
 
     print("\n=== Mode A 'tricky neighbors': high cosine, different meaning ===")
-    # candidate pairs the PRD suggests + nearby
+    # candidate pairs
     pairs = [
         ("monitor", "evaluate"), ("table", "chart"), ("measure", "metric"),
         ("table", "scale"), ("plant", "plant"), ("bank", "fair"),

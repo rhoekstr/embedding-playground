@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Preprocessing pipeline for the Embedding Playground (PRD section 6).
+Preprocessing pipeline for the Embedding Playground.
 
   1. Load GloVe 6B 300d (full 400K vocab).
   2. Filter to the curated lexicon; report any missing words.
@@ -37,7 +37,7 @@ REPORT_PATH = ROOT / "build" / "build_report.txt"
 DIM = 300
 NEIGHBOR_K = 20          # true neighbors from full space
 ANALOGY_TOPK = 5         # nearest matches within slice
-MIN_VERIFIED = 15        # PRD: ~15 analogies that resolve within the slice
+MIN_VERIFIED = 15        # ~15 analogies that resolve within the slice
 
 
 def log(msg, lines):
@@ -186,7 +186,7 @@ def main():
         exp = cand.get("expected")
         result_word = top[0][0]
         if exp is None:
-            status = "OPEN"  # PMC analogies with no fixed expected answer
+            status = "OPEN"  # analogies with no fixed expected answer
             ok = True
         else:
             rank = next((i for i, (w, _) in enumerate(top) if w == exp), None)
@@ -301,7 +301,7 @@ def main():
 
     size_kb = OUT_PATH.stat().st_size / 1024
     log("", report)
-    log(f"Wrote {OUT_PATH} ({size_kb:.0f} KB raw; ~{size_kb*0.35:.0f} KB gzipped est.)", report)
+    log(f"Wrote {OUT_PATH.relative_to(ROOT)} ({size_kb:.0f} KB raw; ~{size_kb*0.35:.0f} KB gzipped est.)", report)
     log(f"  words: {len(slice_words)}  vectors: {len(slice_words)}x{DIM} float32", report)
     log(f"Total time: {time.time()-t0:.1f}s", report)
 

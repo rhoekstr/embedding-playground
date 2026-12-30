@@ -40,7 +40,7 @@ geometric space learned from text. Pairs beat solo — conversation surfaces the
 |-----|----|------------------|
 | 0–1 | Everyone opens the URL. Point at the four tabs. | "Four questions, four tabs. Start on A." |
 | 1–3 | Mode A: have pairs run **Colors & relatives** (guaranteed win), then **Synonyms for "measure."** | Listen for claim 1: *close in the geometry = behaves alike.* The "measure/metric/indicator" density IS why phrasing matters. |
-| 3–4 | Mode A: **PM vs DOL vocabulary** (the domain-jargon scenario). | The professional payoff: domain boundaries are encoded. Generic LLMs don't naturally speak your field's language. |
+| 3–4 | Mode A: **Project management vs. agency vocabulary** (the domain-jargon scenario). | The professional payoff: domain boundaries are encoded. Generic LLMs don't naturally speak your field's language. |
 | 4–6 | Mode B: **king − man + woman**. Let them watch the animation. | The audible-reaction moment. Then **paris − france + japan** to show it's mechanism, not magic. |
 | 6–7 | Mode B: a workplace analogy (**worker − labor + employer**), then the **failure button**. | "The failures are the lesson too — this is a tool with edges, not an oracle." |
 | 7–8 | Mode B: **doctor − man + woman** (the designed dead heat), then **the gender axis**. | Use the one-liner below, verbatim if needed. Don't dwell; two data points then move. |

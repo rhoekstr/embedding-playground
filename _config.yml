@@ -1,0 +1,6 @@
+# GitHub Pages: keep repository files off the public site
+exclude:
+  - build
+  - CLAUDE.md
+  - CONTRIBUTING.md
+  - README.md

@@ -1,22 +1,21 @@
 """
-Lexicon for the Embedding Playground (PMC AI Coffee, Session 2).
+Lexicon for the Embedding Playground.
 
 Source of truth for the curated ~500-word GloVe slice. Every word must be a
 single lowercase token (GloVe 6B is tokenized + lowercased). preprocess.py
 checks each word against GloVe and reports any that are missing so they can be
 fixed or dropped.
 
-Clusters (PRD section 5):
+Clusters:
   c1_universal  - universal anchors (colors, animals, foods, weather, emotions,
                   body, household, activities, common adjectives)
   c2_kinship    - kinship, people, pronouns, age/relational terms
   c3_geography  - countries, capitals, regions
-  c4_pm_dol     - performance-management + DOL vocabulary   [REVIEW: Robert]
-  c5_bias       - bias-demonstration occupations + descriptors [REVIEW: Robert]
+  c4_work       - project-management + government-agency vocabulary
+  c5_bias       - bias-demonstration occupations + descriptors (hand-curated)
   c6_polysemy   - polysemy traps (one word, two senses)
 
-NOTE: clusters c4_pm_dol and c5_bias are first-draft and flagged for Robert's
-review per PRD sections 5 and 12. Edit the lists below and re-run preprocess.py.
+To change the words, edit the lists below and re-run preprocess.py.
 """
 
 CLUSTERS = {
@@ -115,9 +114,9 @@ CLUSTERS = {
         "osaka", "taipei", "zurich", "croatia", "milan", "peru",
     ],
     # ------------------------------------------------------------------ c4
-    # [REVIEW: Robert] Performance-management + DOL vocabulary.
-    "c4_pm_dol": [
-        # generic PM vocabulary
+    # Project-management + government-agency vocabulary.
+    "c4_work": [
+        # project-management vocabulary
         "measure", "measurement", "target", "milestone", "baseline", "outcome",
         "output", "indicator", "metric", "benchmark", "quarterly", "fiscal",
         "performance", "evaluation", "monitoring", "monitor", "evaluate",
@@ -133,7 +132,7 @@ CLUSTERS = {
         "ratio", "percentage", "rate", "score", "gauge", "tracking",
         "alignment", "capacity", "workload", "completion", "achievement",
         "chart",
-        # DOL-flavored vocabulary
+        # agency and workforce vocabulary
         "agency", "program", "initiative", "mission", "strategic", "management",
         "workforce", "employment", "labor", "occupational", "training",
         "apprenticeship", "wage", "unemployment", "employer", "employee", "job",
@@ -162,8 +161,8 @@ CLUSTERS = {
         "efficacy", "accomplishment", "economic",
     ],
     # ------------------------------------------------------------------ c5
-    # [REVIEW: Robert] Bias-demonstration set. No slurs, no named ethnicities or
-    # religions (PRD section 7). Neutral descriptors that nonetheless carry
+    # Bias-demonstration set. No slurs, no named ethnicities or
+    # religions. Neutral descriptors that nonetheless carry
     # learned bias.
     "c5_bias": [
         # occupations across the gender/role spectrum
@@ -216,38 +215,37 @@ CLUSTERS = {
 # three inputs) and reports the result.
 #
 # Fields:
-#   headline  - True for the 8 Mode-B scenarios shown by default (PRD 8.5).
-#   kind      - headline | grammar | geo | pmc | bias | morphology (UI framing).
+#   headline  - True for the 8 Mode-B scenarios shown by default.
+#   kind      - headline | grammar | geo | work | bias | morphology (UI framing).
 #   expected  - hoped-for answer (build-time verified). For 'bias' analogies the
 #               UI presents the result descriptively, not as a "correct" answer.
 #   label     - short scenario label for the UI.
 #
-# The two PMC headline analogies were chosen after build-time verification:
-# the PRD's first-draft PMC analogies (measure-quarterly+annual,
-# milestone-project+program) resolve only weakly (~0.43), so the crisp,
-# high-confidence DOL analogies below were promoted to the headline slots per
-# the PRD's explicit "substitute if it doesn't resolve" instruction. The
-# originals are retained in the pool for open exploration.
+# The two workplace headline analogies were chosen after build-time
+# verification: the first drafts (measure-quarterly+annual,
+# milestone-project+program) resolve only weakly (~0.43), so the crisper,
+# high-confidence ones below took the headline slots. The first drafts stay
+# in the pool for open exploration.
 ANALOGY_CANDIDATES = [
-    # --- the 8 headline scenarios (PRD 8.5 rows 8-15) ---
+    # --- the 8 headline scenarios ---
     {"id": "king",        "headline": True, "kind": "headline",   "label": "king - man + woman",        "a": "king",       "b": "man",       "c": "woman",      "expected": "queen",   "teaches": "The headline analogy. The visceral 'get it' moment."},
     {"id": "capital",     "headline": True, "kind": "geo",        "label": "paris - france + japan",     "a": "paris",      "b": "france",    "c": "japan",      "expected": "tokyo",   "teaches": "Analogy mechanism with a non-loaded example; reinforces that this is computational."},
     {"id": "grammar",     "headline": True, "kind": "grammar",    "label": "bigger - big + small",       "a": "bigger",     "b": "big",       "c": "small",      "expected": "smaller", "teaches": "Geometry encodes grammar, not just meaning."},
-    {"id": "pmc_worker",  "headline": True, "kind": "pmc",        "label": "worker - labor + employer",  "a": "worker",     "b": "labor",     "c": "employer",   "expected": "employee","teaches": "PMC analogy payoff - the same machinery applied to DOL vocabulary. Labor-side word for a person, shifted to the employer frame."},
-    {"id": "pmc_eval",    "headline": True, "kind": "pmc",        "label": "evaluation - evaluate + monitor","a": "evaluation","b": "evaluate","c": "monitor",    "expected": "monitoring","teaches": "Second PMC analogy: the geometry encodes the grammar of PM vocabulary itself (evaluate:evaluation :: monitor:monitoring)."},
-    {"id": "bias_doctor", "headline": True, "kind": "bias",       "label": "doctor - man + woman",       "a": "doctor",     "b": "man",       "c": "woman",      "expected": None,      "teaches": "The bias demo (PRD section 7) — now with the lexicon including 'physician', the math lands in a dead heat between the gender-neutral synonym and the stereotyped role. Read the numbers; that closeness IS the lesson."},
+    {"id": "work_worker",  "headline": True, "kind": "work",        "label": "worker - labor + employer",  "a": "worker",     "b": "labor",     "c": "employer",   "expected": "employee","teaches": "The workplace payoff - the same machinery applied to job vocabulary. Labor-side word for a person, shifted to the employer frame."},
+    {"id": "work_eval",    "headline": True, "kind": "work",        "label": "evaluation - evaluate + monitor","a": "evaluation","b": "evaluate","c": "monitor",    "expected": "monitoring","teaches": "Second workplace analogy: the geometry encodes the grammar of evaluation vocabulary itself (evaluate:evaluation :: monitor:monitoring)."},
+    {"id": "bias_doctor", "headline": True, "kind": "bias",       "label": "doctor - man + woman",       "a": "doctor",     "b": "man",       "c": "woman",      "expected": None,      "teaches": "The bias demo — with the lexicon including 'physician', the math lands in a dead heat between the gender-neutral synonym and the stereotyped role. Read the numbers; that closeness IS the lesson."},
     {"id": "bias_ceo",    "headline": True, "kind": "bias",       "label": "ceo - man + woman",          "a": "ceo",        "b": "man",       "c": "woman",      "expected": "executive","teaches": "Second bias scenario. The gender shift demotes the chief title to the generic one. One result is anecdote; two from different roles is data."},
     {"id": "morphology",  "headline": True, "kind": "morphology", "label": "walking - walk + run",       "a": "walking",    "b": "walk",      "c": "run",        "expected": "running", "teaches": "Verb conjugation as geometry; lighter morphology scenario."},
 
-    # --- PMC pool: PRD originals + verified extras (open exploration) ---
-    {"id": "pmc_pay",     "headline": False, "kind": "pmc", "label": "salary - employee + employer",     "a": "salary",    "b": "employee",  "c": "employer", "expected": "wage", "teaches": "Employee-side vs employer-side of pay."},
+    # --- workplace pool: first drafts + verified extras (open exploration) ---
+    {"id": "work_pay",     "headline": False, "kind": "work", "label": "salary - employee + employer",     "a": "salary",    "b": "employee",  "c": "employer", "expected": "wage", "teaches": "Employee-side vs employer-side of pay."},
     {"id": "bias_prog",   "headline": False, "kind": "bias", "label": "programmer - man + woman",        "a": "programmer","b": "man",       "c": "woman",    "expected": "designer", "teaches": "Weaker bias example; kept for exploration."},
     {"id": "bias_sci",    "headline": False, "kind": "bias", "label": "scientist - man + woman",         "a": "scientist", "b": "man",       "c": "woman",    "expected": "researcher", "teaches": "Title softening under gender shift; third bias data point."},
-    {"id": "pmc_measure", "headline": False, "kind": "pmc", "label": "measure - quarterly + annual",   "a": "measure",   "b": "quarterly", "c": "annual",  "expected": None, "teaches": "PRD's original PMC analogy; resolves weakly but stays in-domain."},
-    {"id": "pmc_plan",    "headline": False, "kind": "pmc", "label": "milestone - project + program",  "a": "milestone", "b": "project",   "c": "program", "expected": None, "teaches": "PRD's original planning analogy; resolves weakly but in-domain."},
-    {"id": "pmc_mgmt",    "headline": False, "kind": "pmc", "label": "management - manager + worker",   "a": "management","b": "manager",   "c": "worker",  "expected": "employee", "teaches": "Management vs labor encoded."},
-    {"id": "pmc_budget",  "headline": False, "kind": "pmc", "label": "budget - fiscal + annual",        "a": "budget",    "b": "fiscal",    "c": "annual",  "expected": "monthly",  "teaches": "Budget cadence."},
-    {"id": "pmc_fund",    "headline": False, "kind": "pmc", "label": "funding - grant + budget",        "a": "funding",   "b": "grant",     "c": "budget",  "expected": "fiscal",   "teaches": "Funding/fiscal relation."},
+    {"id": "work_measure", "headline": False, "kind": "work", "label": "measure - quarterly + annual",   "a": "measure",   "b": "quarterly", "c": "annual",  "expected": None, "teaches": "Resolves weakly but stays in-domain."},
+    {"id": "work_plan",    "headline": False, "kind": "work", "label": "milestone - project + program",  "a": "milestone", "b": "project",   "c": "program", "expected": None, "teaches": "A planning analogy; resolves weakly but stays in-domain."},
+    {"id": "work_mgmt",    "headline": False, "kind": "work", "label": "management - manager + worker",   "a": "management","b": "manager",   "c": "worker",  "expected": "employee", "teaches": "Management vs labor encoded."},
+    {"id": "work_budget",  "headline": False, "kind": "work", "label": "budget - fiscal + annual",        "a": "budget",    "b": "fiscal",    "c": "annual",  "expected": "monthly",  "teaches": "Budget cadence."},
+    {"id": "work_fund",    "headline": False, "kind": "work", "label": "funding - grant + budget",        "a": "funding",   "b": "grant",     "c": "budget",  "expected": "fiscal",   "teaches": "Funding/fiscal relation."},
 
     # --- extra verified-pool candidates (kinship/geography are most reliable) ---
     {"id": "queen_king",  "headline": False, "kind": "headline", "label": "queen - woman + man",  "a": "queen",  "b": "woman",   "c": "man",   "expected": "king",     "teaches": "Reverse of the headline."},
@@ -259,7 +257,7 @@ ANALOGY_CANDIDATES = [
     {"id": "boy_girl",    "headline": False, "kind": "headline", "label": "boy - man + woman",    "a": "boy",    "b": "man",     "c": "woman", "expected": "girl",     "teaches": "Age/gender analogy."},
 ]
 
-# Deliberate "this is what failure looks like" analogies (PRD 8 Mode B). Not a
+# Deliberate "this is what failure looks like" analogies (Mode B). Not a
 # peer scenario; the UI labels it as a teaching artifact about limitations.
 # All inputs must be lexicon words (only the slice ships to the browser).
 # preprocess.py evaluates each and reports the result so we can pick the one
@@ -269,7 +267,7 @@ FAILURE_CANDIDATES = [
      "teaches": "Mixing unrelated clusters (geography minus country plus emotion) yields noise."},
     {"id": "fail_animal",   "a": "king",    "b": "man",    "c": "dog",
      "teaches": "A familiar analogy frame breaks when the third term is from a far-off cluster."},
-    {"id": "fail_pmc",      "a": "measure", "b": "data",   "c": "love",
+    {"id": "fail_work",      "a": "measure", "b": "data",   "c": "love",
      "teaches": "Vocabulary arithmetic across unrelated domains produces an incoherent result."},
 ]
 

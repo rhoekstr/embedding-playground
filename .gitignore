@@ -7,6 +7,9 @@ CLUSTER_REVIEW.md
 PROJECT_SUMMARY.md
 
 # local tooling
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
 .claude/
 .DS_Store
 __pycache__/
