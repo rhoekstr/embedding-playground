@@ -11,47 +11,44 @@ Four modes, one question each:
 
 - **A — How close are these?** An N×N grid of cosine similarities between words
   you pick. Jargon clusters densely; that density is why phrasing matters.
-- **B — Word math.** Analogy arithmetic (`king − man + woman ≈ queen`) animated
-  as actual operations: subtraction draws the difference arrow, addition
-  visibly carries it to the third word, and a dotted hop lands on the nearest
-  real word — with statistical ties drawn as *two* hops rather than a fake
-  single winner (`doctor − man + woman` is a designed dead heat between
-  *physician* and *nurse*; the closeness is the lesson). Includes analogies
-  that *fail*, on purpose — and a look at how occupations project onto the
-  he–she axis, a learned-bias pattern the model absorbed from human writing.
+- **B — Word math.** Analogy arithmetic (`king − man + woman ≈ queen`)
+  animated as actual operations: subtraction draws the difference arrow,
+  addition visibly carries it to the third word, and a dotted hop lands on the
+  nearest real word. Statistical ties are drawn as *two* hops (`doctor − man +
+  woman` is a designed dead heat between *physician* and *nurse*). Includes an
+  analogy that fails, to show what that looks like, and a look at how
+  occupations project onto the he–she axis, a learned-bias pattern the model
+  absorbed from human writing.
 - **C — What's near this word?** A radial map of a word's neighborhood. Click
   any boxed neighbor to walk through the space; each word's *true* top
-  neighbors from the full 400K-word vocabulary are shown alongside for
-  honesty.
+  neighbors from the full 400K-word vocabulary are shown alongside.
 - **D — Which meaning wins?** A many-sense word sits at the center; each sense
   (up to four — *court* has legal, royal, sports, and dating) gets a spoke,
   with its anchor words at their true cosine distance. The closest cluster is
-  the sense the training text fed most; a sense parked at the rim barely
-  exists to the model. Then **add context words** and watch the distribution
-  shift live: `bank + river` flips the dominance to the riverside;
-  `court + wedding` pulls the dating sense from last place to first. Composing
-  context by hand is a primitive version of what contextual embeddings do
-  automatically.
+  the sense the training text used most; one at the rim was rare. Then **add
+  context words** and watch the distribution shift live: `bank + river` flips
+  the dominance to the riverside; `court + wedding` pulls the dating sense
+  from last place to first. Composing context by hand is a primitive version
+  of what contextual embeddings do automatically.
 
 Everything runs client-side from a curated 755-word slice of GloVe (six
-thematic clusters, 35 pre-baked teaching scenarios). No backend, no logging,
-no network calls after load. The single offline file in [`dist/`](dist/) is
-the same tool and opens directly from disk.
+thematic clusters, 35 pre-baked teaching scenarios). The words you pick stay
+in your browser, and refreshing resets everything. The single offline file in
+[`dist/`](dist/) is the same tool and opens directly from disk.
 
-## Honest limitations (shown in the tool, repeated here)
+## How to read it
 
-The 2D pictures are flattenings of 300-dimensional vectors — the math is exact,
-the pictures are approximate. "Nearest neighbor within the slice" is not nearest
-in the full 400K-word space, so each word's true top neighbors from the full
-space are shown as context. The bias demonstrations are descriptive: the
-geometry reflects how words co-occur in human writing.
+Similarity numbers are computed in the full 300 dimensions; the 2D pictures are
+approximate. Matches come from the 755-word slice, with true neighbors from the
+full 400K-word vocabulary listed in mode C. The bias demonstrations describe how
+words co-occur in human writing.
 
 ## Teaching with it
 
 The tool was built for a ~10-minute hands-on segment in a workplace
 AI-literacy series. [FACILITATOR.md](FACILITATOR.md) is the one-page run of
 show: which scenarios to run in what order, how to frame the bias
-demonstration (descriptive, not normative), what to say when an analogy
+demonstration, what to say when an analogy
 flops, and a day-before checklist.
 
 ## Rebuilding the data
@@ -83,8 +80,8 @@ Pennington, Richard Socher, Christopher D. Manning (2014), *GloVe: Global
 Vectors for Word Representation*, EMNLP. Vectors released under the
 [PDDL](https://opendatacommons.org/licenses/pddl/).
 
-Plain HTML/CSS/JS. No frameworks, no build step, no math libraries — cosine
-similarity is fifteen lines of JavaScript.
+Plain HTML/CSS/JS that runs by opening the file. Cosine similarity is fifteen
+lines of JavaScript.
 
 ## License
 

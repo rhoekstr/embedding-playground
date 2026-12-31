@@ -358,7 +358,7 @@ svg.links line{stroke:var(--line-strong);stroke-width:1;transition:.6s}
 <div class="app" hidden>
   <header class="top">
     <h1 class="serif">Embedding Playground</h1>
-    <span class="sub">Meaning is geometry. “Close” in that geometry is why paraphrasing a prompt changes the answer. <span class="muted">— <span class="wc">500</span> words from GloVe, flattened for display.</span></span>
+    <span class="sub">Meaning is geometry. “Close” in that geometry is why paraphrasing a prompt changes the answer. <span class="muted"><span class="wc">500</span> words from GloVe, drawn in 2D.</span></span>
     <a class="home" href="https://awrylabs.com/" target="_blank" rel="noreferrer">made by awry<strong>Labs</strong></a>
   </header>
 
@@ -419,7 +419,7 @@ svg.links line{stroke:var(--line-strong);stroke-width:1;transition:.6s}
         </div>
         <div class="B-main">
           <div class="pca-box" id="B-pca">
-            <div class="pca-note">A 2D slice of the 300-dimensional math, oriented along the difference. Subtracting builds the arrow; adding carries that <em>same</em> arrow to the third word. ✕ is where the math lands; the dotted line hops to the nearest real word. The picture is a flattening — on-screen distance can lie, so trust the numbers: they are the true 300-dimensional similarity.</div>
+            <div class="pca-note">A 2D slice of the 300-dimensional math, oriented along the difference. Subtracting builds the arrow; adding carries that <em>same</em> arrow to the third word. ✕ is where the math lands; the dotted line hops to the nearest real word. The numbers are the true 300-dimensional similarity; on-screen distance is approximate.</div>
           </div>
           <div class="B-side">
             <div class="scn-label" style="margin:0">Nearest matches in the lexicon</div>
@@ -457,7 +457,7 @@ svg.links line{stroke:var(--line-strong);stroke-width:1;transition:.6s}
         </div>
         <div class="C-side">
           <h4>Real nearest neighbors</h4>
-          <div class="ctx-note">from the full 400K-word space. Boxed words are in this tool’s <span class="wc">500</span> — click to walk there; gray ones aren’t shipped.</div>
+          <div class="ctx-note">from the full 400K-word space. Boxed words are in this tool’s <span class="wc">500</span> — click to walk there. Gray words are from the full vocabulary.</div>
           <div class="true-list" id="C-true"></div>
         </div>
       </div>
@@ -476,7 +476,7 @@ svg.links line{stroke:var(--line-strong);stroke-width:1;transition:.6s}
             <input class="pal-search" id="D-context" placeholder="add a corpus word…" list="C-datalist" />
             <div class="muted tiny" style="margin-top:8px">Averaging another word into the center vector is a hand-made version of what contextual models do automatically. Try <em>bank + river</em>, <em>court + wedding</em>, <em>measure + amendment</em>.</div>
           </div>
-          <div class="muted tiny" style="padding:0 2px">Each word here has two, three, even four unrelated senses — but only <em>one</em> vector. The sense cluster that sits closest is the one the training text fed most; a sense parked far away barely exists to the model.</div>
+          <div class="muted tiny" style="padding:0 2px">Each word here has two, three, even four unrelated senses sharing <em>one</em> vector. The sense cluster that sits closest is the one the training text used most; a distant one was rare.</div>
         </div>
         <div class="D-stage" id="D-stage">
           <div class="pca-note">One vector serves every sense. Each sense's words sit at their true cosine distance from the center — closer means that usage dominated the training text. Hover any word for the exact number.</div>
@@ -490,7 +490,7 @@ svg.links line{stroke:var(--line-strong);stroke-width:1;transition:.6s}
     <a href="https://awrylabs.com/embeddings/privacy/" target="_blank" rel="noreferrer">Privacy</a>
     <a href="https://awrylabs.com/embeddings.html" target="_blank" rel="noreferrer">About this tool</a>
     <span style="flex:1"></span>
-    <span><b>Honest about the picture:</b> any 2D layout is a lie of compression — 300 dimensions flattened. Nearest-neighbor <i>within these <span class="wc">500</span> words</i> is not nearest in the full geometry.</span>
+    <span><b>About the picture:</b> 300 dimensions flattened to 2, so positions are approximate. Matches come from these <span class="wc">500</span> words.</span>
   </footer>
 </div>
 

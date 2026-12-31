@@ -184,9 +184,9 @@ const heatTextDark = v => v < 0.42; // dark ink on light cells
 /* ===================================================== scenarios config */
 const A_SCENARIOS = [
   { t: "Synonyms for “measure”", words: ["measure", "metric", "indicator", "benchmark", "target", "gauge"], teach: "Dense jargon geometry exists — why phrasing matters." },
-  { t: "Countries & capitals", words: ["france", "paris", "japan", "tokyo", "germany", "berlin", "italy", "rome"], teach: "Systematic structure, not just clumps." },
+  { t: "Countries & capitals", words: ["france", "paris", "japan", "tokyo", "germany", "berlin", "italy", "rome"], teach: "Each capital sits closest to its country." },
   { t: "Project management vs. agency vocabulary", words: ["measure", "milestone", "target", "performance", "agency", "program", "workforce", "accountability"], teach: "Domain boundaries are encoded — the workplace payoff." },
-  { t: "Tricky neighbors", words: ["monitor", "evaluate", "audit", "oversight", "compliance", "accountability"], teach: "High cosine ≠ same meaning. Inoculation against over-trusting it." },
+  { t: "Tricky neighbors", words: ["monitor", "evaluate", "audit", "oversight", "compliance", "accountability"], teach: "High cosine means used in similar contexts. Meanings can still differ." },
   { t: "Colors & relatives", words: ["blue", "red", "green", "navy", "crimson", "scarlet"], teach: "Easy-win warm-up; every pair succeeds here." },
   { t: "Activities cluster", words: ["running", "walking", "hiking", "swimming", "jogging", "climbing"], teach: "Semantic clusters survive across word forms." },
   { t: "Federal program language", words: ["initiative", "program", "project", "plan", "mission", "mandate", "authority"], teach: "The cluster pattern holds across sub-domains too." },
@@ -497,11 +497,11 @@ const ModeB = {
     });
     if (isBias) {
       bn.hidden = false;
-      bn.innerHTML = `The model learned this from how words appear together in human writing — it isn’t “thinking” anything. The geometry reflects the text it was trained on. <em>Descriptive, not normative.</em>`;
+      bn.innerHTML = `The model learned this from how words appear together in human writing. The result describes that text.`;
     }
     if (isFail) {
       bn.hidden = false; bn.style.color = "var(--c6-d)"; bn.style.background = "#fbf2ec"; bn.style.borderColor = "var(--c6-l)";
-      bn.innerHTML = `This is what failure looks like: mixing far-apart parts of the geometry gives an incoherent result with low similarity. Not every analogy resolves — the failures are part of the lesson.`;
+      bn.innerHTML = `This is what failure looks like: mixing far-apart parts of the geometry gives an incoherent result with low similarity.`;
     } else { bn.style.color = ""; bn.style.background = ""; bn.style.borderColor = ""; }
     this.renderPCA(a, b, c, top);
   },
@@ -727,10 +727,10 @@ const GenderAxis = {
       const ln = document.createElementNS(svg.namespaceURI, "line"); ln.setAttribute("x1", l.dotX); ln.setAttribute("y1", midY); ln.setAttribute("x2", l.x); ln.setAttribute("y2", l.y + (l.up ? 8 : -8)); ln.setAttribute("stroke", "var(--line-strong)"); svg.append(ln);
       const t = document.createElementNS(svg.namespaceURI, "text"); t.setAttribute("x", l.x); t.setAttribute("y", l.y + 4); t.setAttribute("text-anchor", "middle"); t.setAttribute("font-family", "Georgia"); t.setAttribute("font-size", "13"); t.setAttribute("fill", clusterVar(l.word, "d")); t.textContent = l.word; svg.append(t);
     });
-    const cap = el("div", "gx pca-note"); cap.style.maxWidth = "70%"; cap.innerHTML = "Each occupation projected onto the <b>he − she</b> direction. The systematic left/right skew is the learned association — descriptive of the training text, not a judgment.";
+    const cap = el("div", "gx pca-note"); cap.style.maxWidth = "70%"; cap.innerHTML = "Each occupation projected onto the <b>he − she</b> direction. The left/right skew is an association learned from the training text.";
     box.append(cap);
     $("#B-biasnote").hidden = false;
-    $("#B-biasnote").innerHTML = `The model learned this from how words appear together in human writing — descriptive, not normative.`;
+    $("#B-biasnote").innerHTML = `The model learned this from how words appear together in human writing. The chart describes that text.`;
   },
   hide() { $("#B-pca").querySelectorAll(".gx").forEach(n => n.remove()); },
 };
@@ -770,7 +770,7 @@ const ModeC = {
         row.append(tw);
       } else {
         const tw = el("span", "tw", w);
-        tw.title = `not in this tool’s ${WORDS.length}-word slice`;
+        tw.title = `from the full 400K-word vocabulary`;
         row.append(tw);
       }
       tl.append(row);
